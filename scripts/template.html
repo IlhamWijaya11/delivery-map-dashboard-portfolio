@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harborline Supply: Delivery Performance Map</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--m1:#cce3fd;--m2:#9dc8f7;--m3:#519ced;--m4:#2370cd;--m5:#0e3d7e;--none:#ececec;--lo:#0b0b0b;--hi:#fff;--pin:#191919}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--m1:#0e3d7e;--m2:#1757ac;--m3:#257de0;--m4:#6aabf1;--m5:#b6d5f8;--none:#2b2b2b;--lo:#fff;--hi:#0b0b0b;--pin:#efefef}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1360px;margin:auto;padding:20px 24px 32px}h1{font-size:22px;margin:0;line-height:1.25}h2{font-size:14px;margin:0}p{margin:0}.sub{color:var(--ink2);font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}.filters label{font-size:12px;color:var(--ink2);display:grid;gap:3px}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:6px 10px;min-height:36px}select{max-width:150px}
+button{cursor:pointer}.filters button{align-self:end}:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:14px 16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}.kpis b{display:block;font-size:27px;line-height:1.3;font-weight:600}.kpis span{color:var(--ink2);font-size:13px}
+#insight{margin-bottom:12px;font-size:15px}.row{display:grid;gap:12px;margin-bottom:12px}.a{grid-template-columns:2fr 1fr}.b{grid-template-columns:repeat(3,1fr)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;font-size:13px;min-height:32px;padding:4px 10px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:var(--ink);color:var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin-top:6px}.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px}.legend .l{height:2px;vertical-align:middle}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink2);font-size:12px}svg .v{fill:var(--ink)}
+.st{stroke:var(--card);stroke-width:1;cursor:pointer}.st:hover{stroke:var(--ink);stroke-width:1.5}.sel{fill:none;stroke:var(--s2);stroke-width:3;pointer-events:none}
+#map .pin{fill:var(--pin);stroke:var(--card);stroke-width:2}#map .lab{font-size:14px;font-weight:600;fill:var(--ink);stroke:var(--card);stroke-width:4;paint-order:stroke}#map .route{fill:none;stroke:var(--s2);stroke-linecap:round;pointer-events:none}
+.hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.05;outline:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-top:1px solid var(--grid);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--card);border:0;padding:0}thead button{border:0;background:none;color:var(--ink2);font-size:12px;font-weight:600;width:100%;text-align:inherit;padding:4px 8px}
+#states tbody tr{cursor:pointer}#states tbody tr:hover,#states tr.on{background:var(--page)}.scroll{overflow:auto;max-height:360px}
+#heat td,#heat th{border:2px solid var(--card);text-align:center;padding:9px 4px;font-size:12px}#heat th{color:var(--ink2);font-weight:400}#heat th:first-child{text-align:left;width:84px}#heat table{margin-top:10px;table-layout:fixed}#heat th,#heat td{white-space:normal}
+input[type=range]{width:100%;accent-color:var(--s1);height:32px}.what{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.what b{display:block;font-size:22px;font-weight:600}.what span,.note{font-size:12px;color:var(--ink2)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px #0003;visibility:hidden;white-space:pre-line;z-index:9}footer{color:var(--ink2);font-size:12px}
+@media(max-width:1000px){.a,.b{grid-template-columns:1fr}}@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}main{padding:16px}#map .lab{font-size:26px}}
+</style></head><body><main>
+<header><div><h1>Harborline Supply: Delivery Performance</h1><p class="sub">2025 US shipments. Demo project with synthetic data for a fictional retailer</p></div><div class="filters" id="filters"></div></header>
+<section class="kpis" id="kpis"></section><p class="card" id="insight" aria-live="polite"></p>
+<section class="row a"><div class="card"><div class="head"><h2 id="mt"></h2><div class="seg" id="seg"></div></div><div id="map"></div><div class="legend" id="ml"></div></div>
+<div class="card"><h2 id="rt"></h2><div id="rank"></div></div></section>
+<section class="row b"><div class="card"><h2>Late rate by month</h2><div id="line"></div><div class="legend"><span><i class="l" style="background:var(--s2)"></i>Farther warehouse</span><span><i class="l" style="background:var(--s1)"></i>Nearest warehouse</span></div></div>
+<div class="card"><h2>Late rate by carrier and distance</h2><div id="heat"></div><p class="note">Miles from warehouse to state center. "Few" means under 15 shipments.</p></div>
+<div class="card"><h2>What if more orders shipped from the nearest warehouse?</h2><input type="range" id="sl" min="0" max="100" step="5" value="50" aria-label="Share of farther shipments moved to the nearest warehouse"><p id="slt"></p><div class="what" id="what"></div><p class="note" style="margin-top:10px">Estimate only. Moved orders take the late rate and cost of nearest-warehouse shipments with the same state, carrier and service.</p></div></section>
+<section class="card" style="margin-bottom:12px"><h2>All states</h2><div class="scroll" id="states" tabindex="0" role="region" aria-label="All states"></div></section>
+<footer>Late = delivered after the promised number of days. Click a state to drill down. State shapes: us-atlas, from US Census Bureau data.</footer>
+</main><div id="tip" role="status"></div>
+<script>
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),NS=D.states.length,MIN=15;
+const pc=v=>v==null?'n/a':(v*100).toFixed(1)+'%',n0=v=>v==null?'n/a':Math.round(v).toLocaleString('en-US'),usd=v=>v==null?'n/a':'$'+v.toFixed(2),d1=v=>v==null?'n/a':v.toFixed(1)+' days';
+const F={quarter:-1,wh:-1,car:-1,svc:-1,state:-1};let metric='late',sort=['late',-1];
+const defs=[['quarter','Quarter',['Q1','Q2','Q3','Q4']],['wh','Warehouse',D.warehouses.map(w=>w.name)],['car','Carrier',D.carriers],['svc','Service',D.services],['state','State',D.states.map(s=>s.name)]];
+$('filters').innerHTML=defs.map(([k,l,o])=>`<label>${l}<select id="f-${k}"><option value="-1">All</option>${o.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>`).join('')+'<button id="reset">Reset</button>';
+defs.forEach(([k])=>$('f-'+k).onchange=e=>{F[k]=+e.target.value;draw()});$('reset').onclick=()=>{defs.forEach(([k])=>{F[k]=-1;$('f-'+k).value=-1});draw()};
+const setState=i=>{F.state=F.state==i?-1:i;$('f-state').value=F.state;draw()};
+const M={late:['Late rate',pc],n:['Shipments',n0],cost:['Cost per shipment',usd],days:['Delivery days',d1]};
+$('seg').innerHTML=Object.keys(M).map(k=>`<button data-m="${k}">${M[k][0]}</button>`).join('');$('seg').onclick=e=>{if(e.target.dataset.m){metric=e.target.dataset.m;draw()}};
+// row: [month, state, warehouse, carrier, service, farther, late, days, cost cents, distance band]
+const agg=R=>{let l=0,d=0,c=0;for(const r of R){l+=r[6];d+=r[7];c+=r[8]}const n=R.length;return{n,L:l,late:n?l/n:null,days:n?d/n:null,cost:n?c/n/100:null}};
+const group=(R,f,n)=>{const g=Array.from({length:n},()=>[]);for(const r of R)g[f(r)].push(r);return g};
+const svg=(id,h,f)=>{const w=Math.max($(id).clientWidth,240);$(id).innerHTML=`<svg role="group" viewBox="0 0 ${w} ${h}" height="${h}">${f(w)}</svg>`};
+const hit=(x,y,w,h,t)=>`<rect class="hit" tabindex="0" x="${x}" y="${y}" width="${w}" height="${h}" data-t="${t}" aria-label="${t.replace(/\n/g,', ')}"/>`;
+const LB=[.05,.08,.12,.16],bin=(v,B)=>B.filter(b=>v>=b).length+1;
+function draw(){
+ const base=D.rows.filter(r=>(F.quarter<0||(r[0]/3|0)==F.quarter)&&(F.wh<0||r[2]==F.wh)&&(F.car<0||r[3]==F.car)&&(F.svc<0||r[4]==F.svc)),R=F.state<0?base:base.filter(r=>r[1]==F.state);
+ const a=agg(R),all=agg(base),S=group(base,r=>r[1],NS).map((g,i)=>({...agg(g),i,name:D.states[i].name,far:g.length?g.filter(r=>r[5]).length/g.length:null})),sel=F.state>=0?D.states[F.state].name:null,vs=(v,f)=>sel?`All states: ${f(v)}`:'';
+ $('kpis').innerHTML=[['Shipments',n0(a.n),sel?`${pc(all.n?a.n/all.n:null)} of all states`:'In current selection'],['On-time rate',pc(a.n?1-a.late:null),vs(all.n?1-all.late:null,pc)||'Delivered within promise'],['Late shipments',n0(a.L),`${pc(a.late)} of shipments`],['Avg delivery time',d1(a.days),vs(all.days,d1)||'From ship date'],['Cost per shipment',usd(a.cost),vs(all.cost,usd)||'Average']].map(([l,v,c])=>`<div class="card"><span>${l}</span><b>${v}</b><span>${c}</span></div>`).join('');
+ const [ne,fa]=group(R,r=>r[5],2).map(agg),W=sel||'All states';
+ $('insight').innerHTML=!a.n?'No shipments match these filters.':!fa.n?`<b>${W}:</b> every shipment in this selection came from the nearest warehouse, with a ${pc(ne.late)} late rate.`:`<b>${W}:</b> orders sent from a farther warehouse were <b>${pc(fa.n/a.n)}</b> of shipments`+(a.L?` and <b>${pc(fa.L/a.L)}</b> of late deliveries`:'')+`. Their late rate was ${pc(fa.late)}`+(ne.n?`, compared with ${pc(ne.late)} from the nearest warehouse.`:'.');
+ // map
+ const fm=M[metric][1],ok=S.filter(s=>s.n>=MIN),q=ok.map(s=>s[metric]).sort((x,y)=>x-y),B=metric=='late'?LB:[.2,.4,.6,.8].map(p=>q[Math.floor(p*(q.length-1))]??0);
+ $('mt').textContent=M[metric][0]+' by state';document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==metric));
+ const tt=s=>`${s.name}\nLate rate: ${pc(s.late)}\nShipments: ${n0(s.n)}\nDelivery: ${d1(s.days)}\nCost: ${usd(s.cost)}\nFrom farther warehouse: ${pc(s.far)}`;
+ let routes='';if(sel){const c=D.states[F.state].xy;group(R,r=>r[2],3).forEach((g,k)=>{if(!g.length)return;const p=D.warehouses[k].xy,x=(p[0]+c[0])/2,y=(p[1]+c[1])/2-Math.hypot(p[0]-c[0],p[1]-c[1])*.18;routes+=`<path class="route" stroke-width="${2+7*g.length/R.length}" d="M${p}Q${x} ${y} ${c}"/>`})}
+ $('map').innerHTML=`<svg viewBox="0 0 975 610" role="group" aria-label="US map, ${M[metric][0]}. Use the State filter or the table for keyboard access">${S.map(s=>`<path class="st" data-i="${s.i}" d="${D.states[s.i].path}" fill="var(--${s.n<MIN?'none':'m'+bin(s[metric],B)})" data-t="${tt(s)}"/>`).join('')}${sel?`<path class="sel" d="${D.states[F.state].path}"/>`:''}${routes}${D.warehouses.map(w=>`<circle class="pin" cx="${w.xy[0]}" cy="${w.xy[1]}" r="8"/><text class="lab" x="${w.xy[0]+(w.xy[0]>800?-4:14)}" y="${w.xy[1]+(w.xy[0]>800?28:5)}" text-anchor="${w.xy[0]>800?'middle':'start'}">${w.name.split(',')[0]}</text>`).join('')}</svg>`;
+ $('ml').innerHTML=['Under '+fm(B[0]),...B.slice(0,3).map((b,i)=>`${fm(b)} to ${fm(B[i+1])}`),fm(B[3])+' or more'].map((t,i)=>`<span><i style="background:var(--m${i+1})"></i>${t}</span>`).join('')+`<span><i style="background:var(--none)"></i>Under ${MIN} shipments</span><span>● Warehouse</span>${sel?'<span><i class="l" style="background:var(--s2)"></i>Route, thicker = more shipments</span>':''}`;
+ // ranking
+ const top=[...ok].sort((x,y)=>y[metric]-x[metric]).slice(0,16);$('rt').textContent=`Top states: ${M[metric][0].toLowerCase()}`;
+ svg('rank',Math.max(top.length*33+8,60),w=>top.length?top.map((s,i)=>{const y=i*33+12,h=Math.max(4,s[metric]/top[0][metric]*(w-104-66)||4);return`<text class="v" x="96" y="${y+13}" text-anchor="end"${s.i==F.state?' font-weight="600"':''}>${s.name.replace('District of Columbia','D.C.')}</text><path fill="var(--s1)" d="M104 ${y}h${h-4}q4 0 4 4v10q0 4 -4 4h${4-h}z"/><text class="v" x="${110+h}" y="${y+13}">${fm(s[metric])}</text>`+hit(0,y-7,w,32,tt(s))}).join('')+`<line x1="104" x2="104" y1="4" y2="${top.length*33+4}" stroke="var(--axis)"/>`:'<text x="0" y="30">No state has 15 or more shipments here.</text>');
+ // monthly
+ const ms=group(R,r=>r[0],12).map(g=>group(g,r=>r[5],2).map(agg));
+ svg('line',230,w=>{const mx=Math.max(.05,...ms.flat().filter(x=>x.n>=5).map(x=>x.late)),st=[.02,.05,.1,.2,.25].find(k=>k*4>=mx)||.25,x=i=>50+i*(w-66)/11,y=v=>198-Math.min(v,st*4)/(st*4)*180;let s='';
+  for(let i=0;i<5;i++)s+=`<line x1="40" x2="${w-4}" y1="${y(i*st)}" y2="${y(i*st)}" stroke="var(--${i?'grid':'axis'})"/><text x="34" y="${y(i*st)+4}" text-anchor="end">${Math.round(i*st*100)}%</text>`;
+  MO.forEach((n,i)=>{if(w>460||i%2==0)s+=`<text x="${x(i)}" y="218" text-anchor="middle">${n}</text>`});
+  [[1,'--s2'],[0,'--s1']].forEach(([k,c])=>{let d='',on=0;ms.forEach((m,i)=>{if(m[k].n>=5){d+=`${on?'L':'M'}${x(i)} ${y(m[k].late)}`;on=1}else on=0});s+=`<path fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round" d="${d}"/>`;ms.forEach((m,i)=>{if(m[k].n>=5&&(i==11||!(ms[i-1]?.[k].n>=5)&&!(ms[i+1]?.[k].n>=5)))s+=`<circle cx="${x(i)}" cy="${y(m[k].late)}" r="5" fill="var(${c})" stroke="var(--card)" stroke-width="2"/>`})});
+  const g=x(1)-x(0);return s+MO.map((n,i)=>hit(x(i)-g/2,14,g,190,`${n}\nFarther: ${pc(ms[i][1].late)} of ${n0(ms[i][1].n)}\nNearest: ${pc(ms[i][0].late)} of ${n0(ms[i][0].n)}`)).join('')});
+ // heatmap
+ const HB=[.05,.15,.3,.5];$('heat').innerHTML=`<table><thead><tr><th></th>${D.bands.map(b=>`<th scope="col">${b}</th>`).join('')}</tr></thead><tbody>${group(R,r=>r[3],D.carriers.length).map((g,c)=>`<tr><th scope="row">${D.carriers[c]}</th>${group(g,r=>r[9],4).map((h,b)=>{const t=agg(h),k=t.n<MIN?0:bin(t.late,HB);return`<td data-t="${D.carriers[c]}, ${D.bands[b]} miles\nLate rate: ${pc(t.late)}\nShipments: ${n0(t.n)}" style="background:var(--${k?'m'+k:'none'});color:var(--${!k?'ink2':k>3?'hi':'lo'})">${k?pc(t.late):'Few'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ // what-if
+ const key=r=>r[1]*100+r[3]*10+r[4],N={};for(const r of R)if(!r[5])(N[key(r)]??=[]).push(r);const NA={};for(const k in N)NA[k]=agg(N[k]);let dl=0,dc=0;for(const r of R)if(r[5]){const b=NA[key(r)]||(ne.n?ne:null);if(b){dl+=r[6]-b.late;dc+=r[8]/100-b.cost}}
+ const upd=()=>{const p=$('sl').value/100;$('slt').innerHTML=`Move <b>${$('sl').value}%</b> of ${n0(fa.n)} farther shipments (${n0(fa.n*p)} orders)`;const c=ne.n&&fa.n;$('what').innerHTML=[['Late rate',c?`${pc(a.late)} → ${pc((a.L-dl*p)/a.n)}`:'n/a'],['Late deliveries avoided',c?n0(dl*p):'n/a'],['Shipping cost saved',c?(dc<0?'-':'')+'$'+n0(Math.abs(dc*p)):'n/a'],['Share still sent farther',a.n?pc(fa.n*(1-p)/a.n):'n/a']].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')};$('sl').oninput=upd;upd();
+ // table
+ const C=[['name','State'],['n','Shipments'],['late','Late rate'],['L','Late shipments'],['days','Delivery days'],['cost','Cost per shipment'],['far','From farther warehouse']],T=S.filter(s=>s.n).sort((x,y)=>(x[sort[0]]>y[sort[0]]?1:x[sort[0]]<y[sort[0]]?-1:0)*sort[1]);
+ $('states').innerHTML=`<table><thead><tr>${C.map(([k,l])=>`<th scope="col" aria-sort="${sort[0]==k?(sort[1]>0?'ascending':'descending'):'none'}"><button data-k="${k}">${l}${sort[0]==k?(sort[1]>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${T.map(s=>`<tr data-i="${s.i}"${s.i==F.state?' class="on"':''}><td>${s.name}</td><td>${n0(s.n)}</td><td>${pc(s.late)}</td><td>${n0(s.L)}</td><td>${s.days.toFixed(1)}</td><td>${usd(s.cost)}</td><td>${pc(s.far)}</td></tr>`).join('')}</tbody></table>`;
+}
+$('map').onclick=e=>{const i=e.target.dataset.i;if(i!=null)setState(+i)};
+$('states').onclick=e=>{const k=e.target.dataset.k;if(k){sort=[k,sort[0]==k?-sort[1]:k=='name'?1:-1];const y=$('states').scrollLeft;draw();$('states').scrollLeft=y;$('states').querySelector(`[data-k=${k}]`).focus();return}const t=e.target.closest('tr[data-i]');if(t)setState(+t.dataset.i)};
+const tip=$('tip'),show=(e,x,y)=>{tip.textContent=e.dataset.t;tip.style.visibility='visible';tip.style.left=Math.max(8,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-10)+'px'},hide=()=>tip.style.visibility='hidden';
+addEventListener('pointermove',e=>{const h=e.target.closest?.('[data-t]');h?show(h,e.clientX,e.clientY):hide()});
+addEventListener('focusin',e=>{if(e.target.matches('.hit')){const r=e.target.getBoundingClientRect();show(e.target,r.left+r.width/2,r.top+20)}else hide()});
+let W0=innerWidth;addEventListener('resize',()=>{if(W0!=innerWidth){W0=innerWidth;draw()}});draw();
+</script></body></html>
